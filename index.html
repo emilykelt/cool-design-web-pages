@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Adam Turns 20</title>
+<style>
+  :root {
+    --tile: clamp(46px, 6.6vmin, 80px);
+    --depth: clamp(8px, 1.1vmin, 13px);
+    --ink: #11131b;
+    --tile-cream: #f1e6cd;
+    --tile-cream-2: #d8c9a3;
+    --tile-cream-3: #b8a37a;
+    --pink: #f1afba;
+    --news: #ebe3d2;
+    --news-2: #d4c9b1;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: #000; color: #fff; font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; }
+  body { overflow-x: hidden; }
+
+  .scroll { height: 850vh; position: relative; }
+
+  .stage {
+    position: sticky; top: 0;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 38%, #2c1808 0%, #160a02 60%, #050200 100%);
+    perspective: 1500px;
+    perspective-origin: 50% 42%;
+  }
+
+  .room { position: absolute; inset: 0; transform-style: preserve-3d; }
+
+  .table {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: min(960px, 94vw);
+    height: min(960px, 94vw);
+    transform: translate(-50%, -50%) rotateX(58deg);
+    transform-style: preserve-3d;
+    transform-origin: 50% 50%;
+    will-change: transform;
+  }
+
+  /* table surface — wood / craft paper */
+  .table-surface {
+    position: absolute; inset: 0;
+    border-radius: 8px;
+    background:
+      radial-gradient(ellipse at 28% 22%, rgba(255,212,150,.22), transparent 55%),
+      radial-gradient(ellipse at 78% 78%, rgba(0,0,0,.55), transparent 60%),
+      linear-gradient(135deg, #7e4d27 0%, #5a3015 60%, #3a1d09 100%);
+    box-shadow:
+      0 0 70px rgba(0,0,0,.7),
+      inset 0 0 90px rgba(0,0,0,.55);
+  }
+  .table-surface::before {
+    content: ""; position: absolute; inset: 0; border-radius: 8px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='600'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.40 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mix-blend-mode: multiply; opacity: .60;
+  }
+  .table-surface::after {
+    content: ""; position: absolute; inset: 0; border-radius: 8px;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='800'><filter id='g'><feTurbulence type='turbulence' baseFrequency='0.005 0.45' numOctaves='2' seed='8'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.02  0 0 0 0 0.0  0 0 0 0.45 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+    mix-blend-mode: multiply; opacity: .55;
+  }
+
+  /* anchor for tiles + shadows + newspaper, sits on top of table */
+  .surface-anchor {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 0; height: 0;
+    transform-style: preserve-3d;
+  }
+
+  /* SHADOW elements stay flat on the table */
+  .shadow {
+    position: absolute;
+    top: 0; left: 0;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.55) 0%, rgba(0,0,0,.35) 38%, rgba(0,0,0,0) 72%);
+    filter: blur(4px);
+    will-change: transform, opacity, filter;
+    pointer-events: none;
+  }
+
+  /* TILE: a real 3D box with 5 visible faces */
+  .tile {
+    position: absolute;
+    top: 0; left: 0;
+    width: var(--tile);
+    height: var(--tile);
+    margin-left: calc(var(--tile) / -2);
+    margin-top:  calc(var(--tile) / -2);
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .tile .face {
+    position: absolute;
+    left: 50%; top: 50%;
+    /* margin trick centers the face on its parent's anchor; transforms then push it to the right side */
+  }
+  /* TOP face — labeled */
+  .tile .face.top {
+    width: var(--tile); height: var(--tile);
+    margin-left: calc(var(--tile) / -2);
+    margin-top:  calc(var(--tile) / -2);
+    border-radius: 5px;
+    background:
+      radial-gradient(ellipse at 30% 22%, #fff8e6 0%, var(--tile-cream) 55%, var(--tile-cream-2) 100%);
+    color: var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 800;
+    font-size: calc(var(--tile) * 0.62);
+    letter-spacing: .01em;
+    text-transform: uppercase;
+    box-shadow:
+      inset 0 calc(var(--tile) * 0.04) 0 rgba(255,255,255,.55),
+      inset 0 calc(var(--tile) * -0.04) 0 rgba(0,0,0,.18);
+    transform: translateZ(calc(var(--depth) / 2));
+    overflow: hidden;
+  }
+  .tile .face.top::after {
+    /* fiber/grain on label face */
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='t'><feTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='2' seed='2'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.18 0'/></filter><rect width='100%' height='100%' filter='url(%23t)'/></svg>");
+    mix-blend-mode: multiply; opacity: .55; pointer-events: none;
+  }
+  /* BOTTOM face — never the hero, but needed when tumbling */
+  .tile .face.bot {
+    width: var(--tile); height: var(--tile);
+    margin-left: calc(var(--tile) / -2);
+    margin-top:  calc(var(--tile) / -2);
+    border-radius: 5px;
+    background: linear-gradient(135deg, #b6a988 0%, #8b7d62 100%);
+    transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+  }
+  /* SIDE strips (4) — visible when tilted or tumbling */
+  .tile .face.n {
+    width: var(--tile); height: var(--depth);
+    margin-left: calc(var(--tile) / -2);
+    margin-top:  calc(var(--depth) / -2);
+    background: linear-gradient(to bottom, #e5d6b0 0%, #b59f74 100%);
+    transform: rotateX(90deg) translateZ(calc(var(--tile) / 2));
+  }
+  .tile .face.s {
+    width: var(--tile); height: var(--depth);
+    margin-left: calc(var(--tile) / -2);
+    margin-top:  calc(var(--depth) / -2);
+    background: linear-gradient(to top, #d8c9a3 0%, #a08b66 100%);
+    transform: rotateX(-90deg) translateZ(calc(var(--tile) / 2));
+  }
+  .tile .face.e {
+    width: var(--depth); height: var(--tile);
+    margin-left: calc(var(--depth) / -2);
+    margin-top:  calc(var(--tile) / -2);
+    background: linear-gradient(to left, #d8c9a3 0%, #a08b66 100%);
+    transform: rotateY(90deg) translateZ(calc(var(--tile) / 2));
+  }
+  .tile .face.w {
+    width: var(--depth); height: var(--tile);
+    margin-left: calc(var(--depth) / -2);
+    margin-top:  calc(var(--tile) / -2);
+    background: linear-gradient(to right, #d8c9a3 0%, #a08b66 100%);
+    transform: rotateY(-90deg) translateZ(calc(var(--tile) / 2));
+  }
+
+  /* NEWSPAPER */
+  .newspaper {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: min(680px, 80vw);
+    aspect-ratio: 0.78 / 1;
+    transform: translate(-50%, -50%);
+    background: var(--news);
+    color: #1c1a14;
+    border-radius: 2px;
+    box-shadow:
+      0 30px 60px rgba(0,0,0,.6),
+      0 6px 14px rgba(0,0,0,.4),
+      0 1px 0 rgba(255,255,255,.3) inset,
+      0 -3px 0 rgba(0,0,0,.08) inset;
+    overflow: hidden;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+  .newspaper::before {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='800'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' seed='9'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.10 0'/></filter><rect width='100%' height='100%' filter='url(%23p)'/></svg>");
+    mix-blend-mode: multiply; opacity: .9; pointer-events: none; z-index: 5;
+  }
+  .news-head {
+    position: relative;
+    display: flex; justify-content: space-between; align-items: baseline;
+    padding: 14px 18px 8px;
+    font-size: 14px; letter-spacing: .02em; z-index: 4;
+  }
+  .news-head .l { font-style: italic; }
+
+  /* photo of adam behind the grid */
+  .news-photo {
+    position: absolute;
+    inset: 44px 8px 8px 8px;
+    background-size: cover;
+    background-position: center;
+    filter: grayscale(1) contrast(1.05) brightness(0.9);
+    z-index: 1;
+  }
+  .news-photo::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='500'><filter id='gr'><feTurbulence type='fractalNoise' baseFrequency='2.2' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 0'/></filter><rect width='100%' height='100%' filter='url(%23gr)'/></svg>");
+    mix-blend-mode: multiply; opacity: .7;
+  }
+  .news-grid {
+    position: absolute;
+    inset: 44px 8px 8px 8px;
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0;
+    z-index: 2;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 700;
+    color: #14110a;
+  }
+  .news-grid .c {
+    position: relative;
+    border: 1px solid rgba(20,15,5,.45);
+    display: flex; align-items: center; justify-content: center;
+    font-size: clamp(10px, 1.7vmin, 19px);
+    text-transform: uppercase;
+    background: rgba(255,255,255,0);
+  }
+  .news-grid .c.p { background: var(--pink); box-shadow: inset 0 0 0 1px rgba(0,0,0,.18); }
+
+  /* CAMERA FLASH */
+  .flash {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 50% 45%, #fff 0%, #fff 30%, rgba(255,255,255,0) 75%);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 50;
+    will-change: opacity;
+  }
+
+  /* PHOTO BOOTH STRIPS */
+  .strips {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 30;
+    will-change: opacity;
+  }
+  .strip {
+    position: absolute;
+    background: #f9f6ec;
+    padding: 8px 8px 28px;
+    display: flex; flex-direction: column; gap: 6px;
+    box-shadow:
+      0 22px 50px rgba(0,0,0,.55),
+      0 4px 8px rgba(0,0,0,.35),
+      0 0 0 1px rgba(0,0,0,.05);
+    will-change: transform, opacity;
+    opacity: 0;
+  }
+  .strip .ph {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #1a1a1a center/cover no-repeat;
+    filter: contrast(1.04) saturate(.92);
+  }
+  .strip::after {
+    content: "";
+    position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='400'><filter id='pp'><feTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0'/></filter><rect width='100%' height='100%' filter='url(%23pp)'/></svg>");
+    mix-blend-mode: multiply; opacity: .8; pointer-events: none;
+  }
+
+  /* hint */
+  .hint {
+    position: absolute; left: 50%; bottom: 28px;
+    transform: translateX(-50%);
+    font-size: 12px; letter-spacing: .35em;
+    color: rgba(255,235,200,.6);
+    text-transform: uppercase;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+  .hint .arrow {
+    display: block; width: 1px; height: 22px;
+    background: rgba(255,235,200,.5);
+    margin: 8px auto 0;
+    transform-origin: top;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { transform: scaleY(.4); opacity: .3; }
+    50%     { transform: scaleY(1);  opacity: 1; }
+  }
+
+  .stage::after {
+    content: ""; position: absolute; inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.85) 100%);
+    z-index: 5;
+  }
+</style>
+</head>
+<body>
+
+<div class="scroll">
+  <div class="stage">
+    <div class="room" id="room">
+      <div class="table" id="table">
+        <div class="table-surface"></div>
+        <div class="surface-anchor" id="anchor">
+          <div id="shadows"></div>
+          <div id="tiles"></div>
+          <div class="newspaper" id="newspaper">
+            <div class="news-head">
+              <span class="l">&ldquo;Twenty&rdquo;</span>
+              <span class="r">No. 20</span>
+            </div>
+            <div class="news-photo" id="newsPhoto"></div>
+            <div class="news-grid" id="newsGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="strips" id="strips"></div>
+    <div class="flash" id="flash"></div>
+    <div class="hint" id="hint">Scroll<span class="arrow"></span></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ---------- helpers ----------
+  const clamp = (v, a=0, b=1) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeInOutCubic = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+  const easeInCubic = t => t*t*t;
+  const easeImpact = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 4);
+  const rng = (seed) => {
+    let s = seed * 9301 + 49297;
+    return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+  };
+
+  // ---------- intro tile layout: HAPPY BIRTHDAY ----------
+  // BIRTHDAY horizontal at row 0; HAPPY vertical sharing the H.
+  const layout = [
+    // BIRTHDAY (horizontal): col -3..4, row 0
+    { ch: 'B', col: -3, row: 0 },
+    { ch: 'I', col: -2, row: 0 },
+    { ch: 'R', col: -1, row: 0 },
+    { ch: 'T', col:  0, row: 0 },
+    { ch: 'H', col:  1, row: 0 }, // shared
+    { ch: 'D', col:  2, row: 0 },
+    { ch: 'A', col:  3, row: 0 },
+    { ch: 'Y', col:  4, row: 0 },
+    // APPY (HAPPY going down from the shared H): col 1, rows 1..4
+    { ch: 'A', col:  1, row: 1 },
+    { ch: 'P', col:  1, row: 2 },
+    { ch: 'P', col:  1, row: 3 },
+    { ch: 'Y', col:  1, row: 4 },
+  ];
+
+  // ---------- build tiles + shadows ----------
+  const tilesEl = document.getElementById('tiles');
+  const shadowsEl = document.getElementById('shadows');
+  const tileSizePx = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tile')) || 64;
+  const tileGap = 4;
+  const tileObjs = [];
+  const r = rng(11);
+
+  // impact off-center for visual interest
+  const impactCol = 0.5;
+  const impactRow = -0.4;
+
+  layout.forEach((t, i) => {
+    // 3D box DOM
+    const box = document.createElement('div');
+    box.className = 'tile';
+    ['top','bot','n','s','e','w'].forEach(name => {
+      const f = document.createElement('div');
+      f.className = 'face ' + name;
+      if (name === 'top') f.textContent = t.ch;
+      box.appendChild(f);
+    });
+    tilesEl.appendChild(box);
+
+    const shadow = document.createElement('div');
+    shadow.className = 'shadow';
+    shadowsEl.appendChild(shadow);
+
+    // micro-jitter so tiles don't look stamped
+    const jitX = (r() - 0.5) * 4;
+    const jitY = (r() - 0.5) * 4;
+    const jitRot = (r() - 0.5) * 5; // ±2.5°
+
+    const dx = t.col - impactCol;
+    const dy = t.row - impactRow;
+    const dist = Math.hypot(dx, dy) || 0.01;
+    const angle = Math.atan2(dy, dx);
+    const impulse = lerp(260, 90, clamp(dist / 5));
+    const scatterX = Math.cos(angle) * impulse + (r() - 0.5) * 70;
+    const scatterY = Math.sin(angle) * impulse + (r() - 0.5) * 70;
+
+    // tumble axes — random spin in 3D during scatter
+    const tumbleX1 = (r() - 0.5) * 240;
+    const tumbleY1 = (r() - 0.5) * 240;
+    const tumbleZ1 = (r() - 0.5) * 90;
+
+    const leaveDist = 1500 + r() * 500;
+    const leaveX = Math.cos(angle) * leaveDist;
+    const leaveY = Math.sin(angle) * leaveDist + 280;
+    const tumbleX2 = tumbleX1 + (r() - 0.5) * 720;
+    const tumbleY2 = tumbleY1 + (r() - 0.5) * 720;
+    const tumbleZ2 = tumbleZ1 + (r() - 0.5) * 540;
+
+    // per-tile color tint via box.style — small variations
+    const tint = (r() - 0.5) * 6;
+    const top = box.querySelector('.face.top');
+    top.style.filter = `hue-rotate(${tint}deg) brightness(${1 + (r() - 0.5) * 0.04})`;
+
+    tileObjs.push({
+      box, shadow, ch: t.ch, col: t.col, row: t.row,
+      jitX, jitY, jitRot,
+      scatterX, scatterY,
+      tumbleX1, tumbleY1, tumbleZ1,
+      leaveX, leaveY,
+      tumbleX2, tumbleY2, tumbleZ2,
+      impactDelay: clamp(dist / 9, 0, 0.32),
+    });
+  });
+
+  // ---------- crossword: ADAM TURNS 20 + photo background ----------
+  const COLS = 10, ROWS = 14;
+  const xword = [
+    // ADAM
+    [3,2,'A'], [3,3,'D'], [3,4,'A'], [3,5,'M'],
+    // TURNS
+    [7,3,'T'], [7,4,'U'], [7,5,'R'], [7,6,'N'], [7,7,'S'],
+    // 20
+    [12,5,'2'], [12,6,'0'],
+  ];
+  const grid = document.getElementById('newsGrid');
+  grid.style.gridTemplateRows = `repeat(${ROWS}, 1fr)`;
+  const map = new Map();
+  xword.forEach(([rr,c,ch]) => map.set(`${rr}-${c}`, ch));
+  for (let row = 1; row <= ROWS; row++) {
+    for (let col = 1; col <= COLS; col++) {
+      const cell = document.createElement('div');
+      const ch = map.get(`${row}-${col}`);
+      cell.className = 'c' + (ch ? ' p' : '');
+      if (ch) cell.textContent = ch;
+      grid.appendChild(cell);
+    }
+  }
+
+  // ---------- photos of adam ----------
+  const PHOTO_DIR = 'photos of adam/';
+  const PHOTOS = [
+    '014B281C-C3A8-4E41-96B6-7343BD6378AB_1_105_c.jpeg',
+    '02DE8C44-5CDC-4BC9-B0F3-ADD555511DAD.jpeg',
+    '1164BDB8-84B7-41DF-9601-3E057DC1AAFC.jpeg',
+    '1D33C4A1-E377-434C-BD3F-47F41CF20013.jpeg',
+    '2ED94707-4570-4166-BF7C-57678D328B80_1_105_c.jpeg',
+    '48444BBF-D788-4FEA-ACC8-995A573459A5_1_105_c.jpeg',
+    '5BB2E604-798C-4291-9A5B-2A21F4F76139_1_105_c.jpeg',
+    '6C4480FC-5E35-40A2-803D-574FB14C037E_1_105_c.jpeg',
+    '80405D60-4189-4349-8C04-6DD51F22A718_1_105_c.jpeg',
+    '9981484A-5B71-4E28-BFF8-C02C4F9B916D_1_105_c.jpeg',
+    'A02C07CB-FC62-450A-84C1-B9322151448F_1_105_c.jpeg',
+    'B20BC47E-8ACE-4F6F-BCE5-D1B4F6F8C41B_1_105_c.jpeg',
+    'B7E0075F-B0A2-4BF8-95B7-4C2DC42A41AF_1_105_c.jpeg',
+    'BAF845F2-54E7-4F28-A3AC-3BF215A08B68_1_105_c.jpeg',
+    'C7A863B0-FF5A-4463-B58B-12602C03C8AC_1_105_c.jpeg',
+    'D8BF68F5-35F7-48B9-8346-0AD3EBC071B5_1_105_c.jpeg',
+    'EF60FF9B-6285-4EE8-B48B-DC5E6300C236_1_105_c.jpeg',
+  ];
+  const enc = s => encodeURI(s);
+  // crossword background uses one of the photos
+  document.getElementById('newsPhoto').style.backgroundImage =
+    `url("${enc(PHOTO_DIR + PHOTOS[10])}")`;
+
+  // ---------- photobooth strips ----------
+  // Distribute all 17 photos across 4 strips. Strips animate in one-by-one after the flash.
+  const stripsEl = document.getElementById('strips');
+  // chunks of 4–5 photos per strip
+  const chunks = [
+    PHOTOS.slice(0, 4),    // 4
+    PHOTOS.slice(4, 8),    // 4
+    PHOTOS.slice(8, 13),   // 5
+    PHOTOS.slice(13, 17),  // 4
+  ];
+  // approximate target positions (in vw / vh) and rotations
+  const stripTargets = [
+    { x: -28, y:  -2, rot: -14 },
+    { x: -10, y:  6,  rot:   8 },
+    { x:  12, y: -4,  rot:  -6 },
+    { x:  28, y:  4,  rot:  16 },
+  ];
+  const stripObjs = [];
+  chunks.forEach((photos, i) => {
+    const strip = document.createElement('div');
+    strip.className = 'strip';
+    // sizing scaled to viewport
+    const widthPx = `clamp(95px, 11.5vw, 145px)`;
+    strip.style.width = widthPx;
+    photos.forEach(p => {
+      const ph = document.createElement('div');
+      ph.className = 'ph';
+      ph.style.backgroundImage = `url("${enc(PHOTO_DIR + p)}")`;
+      strip.appendChild(ph);
+    });
+    stripsEl.appendChild(strip);
+    stripObjs.push({ el: strip, ...stripTargets[i] });
+  });
+
+  // ---------- main animation loop ----------
+  const scrollEl = document.querySelector('.scroll');
+  const tableEl  = document.getElementById('table');
+  const newsEl   = document.getElementById('newspaper');
+  const hintEl   = document.getElementById('hint');
+  const flashEl  = document.getElementById('flash');
+
+  let progress = 0, target = 0;
+
+  const update = () => {
+    progress += (target - progress) * 0.18;
+
+    // ----- timeline -----
+    // 0.00–0.16  establish angled view
+    // 0.16–0.30  rotate flat
+    // 0.30–0.40  impact
+    // 0.40–0.55  tiles fly off
+    // 0.55–0.72  newspaper drops in
+    // 0.72–0.78  newspaper settles
+    // 0.78–0.82  camera flash
+    // 0.82–1.00  photobooth strips drop in (staggered)
+
+    const tiltP = clamp((progress - 0.04) / (0.30 - 0.04));
+    const tilt = lerp(58, 0, easeInOutCubic(tiltP));
+    const tableScale = lerp(0.95, 1.05, easeInOutCubic(tiltP));
+    tableEl.style.transform = `translate(-50%, -50%) rotateX(${tilt}deg) scale(${tableScale})`;
+
+    hintEl.style.opacity = clamp(1 - progress * 6, 0, 1);
+    hintEl.style.transform = `translateX(-50%) translateY(${progress * 60}px)`;
+
+    const u = tileSizePx() + tileGap;
+    const impactStart = 0.30;
+    const impactSpan  = 0.10;
+    const leaveStart  = 0.40;
+    const leaveSpan   = 0.16;
+
+    for (const t of tileObjs) {
+      const baseX = t.col * u + t.jitX;
+      const baseY = t.row * u + t.jitY;
+
+      // tiny tremor before impact
+      const trem = clamp((progress - 0.26) / 0.04);
+      const tremor = trem > 0 && trem < 1
+        ? Math.sin(progress * 480 + t.col * 7 + t.row * 11) * 0.7 * trem
+        : 0;
+
+      const impactT = clamp((progress - impactStart - t.impactDelay * 0.04) / impactSpan);
+      const ie = easeImpact(impactT);
+
+      const leaveT = clamp((progress - leaveStart - t.impactDelay * 0.03) / leaveSpan);
+      const le = easeInCubic(leaveT);
+
+      const sx = t.scatterX * ie;
+      const sy = t.scatterY * ie;
+      const lx = (t.leaveX - t.scatterX) * le;
+      const ly = (t.leaveY - t.scatterY) * le;
+      const x = baseX + sx + lx + tremor;
+      const y = baseY + sy + ly + tremor;
+
+      // 3D tumble — interpolate from rest → scatter rotations → leave rotations
+      const rotX = t.tumbleX1 * ie + (t.tumbleX2 - t.tumbleX1) * le;
+      const rotY = t.tumbleY1 * ie + (t.tumbleY2 - t.tumbleY1) * le;
+      const rotZ = t.jitRot + t.tumbleZ1 * ie + (t.tumbleZ2 - t.tumbleZ1) * le;
+
+      // lift off the table during impact, continues climbing while leaving
+      const lift = Math.sin(Math.PI * impactT) * 60 * (1 - le * 0.5);
+      const liftZ = lift + le * 80;
+
+      const op = 1 - clamp((leaveT - 0.7) / 0.3);
+
+      t.box.style.transform =
+        `translate3d(${x}px, ${y}px, ${liftZ}px) rotateX(${rotX}deg) rotateY(${rotY}deg) rotateZ(${rotZ}deg)`;
+      t.box.style.opacity = op.toFixed(3);
+
+      // shadow tracks xy only (stays on the table at z=0); softens with lift
+      const tile = tileSizePx();
+      const liftN = clamp((Math.abs(liftZ) + Math.abs(lift)) / 100);
+      const shW = tile * lerp(0.92, 1.45, liftN);
+      const shH = tile * lerp(0.55, 0.85, liftN);
+      const shOp = (1 - liftN * 0.55) * op;
+      const shBlur = lerp(4, 18, liftN);
+      t.shadow.style.width = shW + 'px';
+      t.shadow.style.height = shH + 'px';
+      t.shadow.style.transform = `translate3d(${x}px, ${y + tile * 0.18}px, 0) rotateZ(${rotZ * 0.3}deg)`;
+      t.shadow.style.opacity = shOp.toFixed(3);
+      t.shadow.style.filter = `blur(${shBlur}px)`;
+      t.shadow.style.marginLeft = (-shW / 2) + 'px';
+      t.shadow.style.marginTop  = (-shH / 2) + 'px';
+    }
+
+    // newspaper drop & settle
+    const dropT = clamp((progress - 0.55) / 0.17);
+    const settleT = clamp((progress - 0.72) / 0.06);
+    const dropE = easeOutCubic(dropT);
+    const newsY = lerp(-1500, 0, dropE);
+    const newsRot = lerp(-12, -1.5, dropE);
+    const newsScale = lerp(1.05, 1.0, dropE);
+    const newsOp = clamp(dropT * 1.6, 0, 1);
+    const bounce = dropT > 0.92 ? Math.sin((dropT - 0.92) * 60) * 6 * (1 - settleT) : 0;
+    newsEl.style.opacity = newsOp.toFixed(3);
+    newsEl.style.transform =
+      `translate(-50%, calc(-50% + ${newsY + bounce}px)) rotateZ(${newsRot}deg) scale(${newsScale})`;
+
+    // camera flash
+    const flashT = clamp((progress - 0.78) / 0.04);
+    // flash curve: 0 → 1 → 0 over the span
+    const flashV = flashT < 0.5
+      ? easeOutCubic(flashT * 2)
+      : 1 - easeInCubic((flashT - 0.5) * 2);
+    flashEl.style.opacity = (flashV * 0.95).toFixed(3);
+
+    // photobooth strips: appear during 0.82 – 1.00, staggered
+    stripObjs.forEach((s, i) => {
+      const start = 0.82 + i * 0.04;
+      const dur = 0.07;
+      const t = clamp((progress - start) / dur);
+      const e = easeOutCubic(t);
+      // come from above & off-axis
+      const yFrom = -120, yTo = s.y;
+      const yPos = lerp(yFrom, yTo, e);
+      const rotFrom = s.rot - 25;
+      const rotTo = s.rot;
+      const rot = lerp(rotFrom, rotTo, e);
+      const scale = lerp(1.08, 1.0, e);
+      // settle bounce
+      const b = t > 0.85 ? Math.sin((t - 0.85) * 70) * 4 * (1 - clamp((t - 0.92) / 0.08)) : 0;
+      s.el.style.opacity = clamp(t * 1.6, 0, 1).toFixed(3);
+      s.el.style.transform =
+        `translate(calc(-50% + ${s.x}vw), calc(-50% + ${yPos + b}vh)) rotate(${rot}deg) scale(${scale})`;
+      s.el.style.left = '50%';
+      s.el.style.top = '50%';
+    });
+
+    requestAnimationFrame(update);
+  };
+
+  const onScroll = () => {
+    const max = scrollEl.scrollHeight - window.innerHeight;
+    target = clamp(window.scrollY / max);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+  requestAnimationFrame(update);
+})();
+</script>
+</body>
+</html>
